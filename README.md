@@ -16,6 +16,7 @@ Source: [github.com/some-programs/present](https://github.com/some-programs/pres
   TypeScript, or anything with a shebang.
 - Images, video, and Graphviz, Mermaid and PlantUML diagrams.
 - Presenter notes window, kept in sync with the slides.
+- Custom style sheets loaded automatically for directories, formats or documents.
 - Hot reload while you write.
 - Single binary that works offline.
 
@@ -83,7 +84,7 @@ The export command writes slide presentations and articles as static HTML pages,
 	present export my-talk.slide                 # present.export/my-talk.html
 	present export -o public talks/*.slide       # public/talks/*.html
 
-Each page is written to the -o directory, present.export by default, at the path of its file under the current directory, with the images, videos and iframe pages it shows, and the style sheets, scripts and fonts of the pages in the static directory. Links to other presentations point at their pages. Diagrams are rendered first, and export fails if one cannot be. The pages cannot run code, and have no presenter notes. They work opened from files as well as served by any web server, since the style sheet embeds the fonts, which browsers do not load from files.
+Each page is written to the -o directory, present.export by default, at the path of its file under the current directory, with the images, videos and iframe pages it shows, its custom style sheets and the assets they reference, and the style sheets, scripts and fonts of the pages in the static directory. Links to other presentations point at their pages. Diagrams are rendered first, and export fails if one cannot be. The pages cannot run code, and have no presenter notes. They work opened from files as well as served by any web server, since the style sheet embeds the fonts, which browsers do not load from files.
 
 With -source, pressing S on an exported slide shows its source, notes included, as with -doc, and the files that its commands use are written too.
 
@@ -488,3 +489,16 @@ Notes may appear anywhere within the slide text, also in its subsections and bef
 
 	    go test ./...
 	:::
+
+### Style Sheets
+
+Present automatically loads custom style sheets from the directory of a presentation or article if they exist:
+
+	style.css               // always loaded for both slides and articles
+	slide.css               // loaded for slide presentations (.slide)
+	article.css             // loaded for articles (.article)
+	<name>.<ext>.css        // loaded for a specific document (e.g. talk.slide.css)
+
+They are loaded after the built-in styles in that order, so document styles override format styles, which override directory styles.
+
+Images and other assets referenced in the style sheet with url(...) are loaded from the presentation's directory subtree, and are included by export.

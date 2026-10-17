@@ -58,7 +58,7 @@ func newRenderer(fsys fs.FS, staticURL func(path string) string, s pageSettings)
 // page writes the page of doc, read from docFile, a slide presentation or
 // an article by its extension. With sources, the slides have a source
 // panel, which names the presentation file sourceFile.
-func (r *renderer) page(w io.Writer, doc *present.Doc, docFile, sourceFile string, sources []slideSource) error {
+func (r *renderer) page(w io.Writer, doc *present.Doc, docFile, sourceFile string, sources []slideSource, styles []string) error {
 	tmpl := r.templates[path.Ext(docFile)]
 	return tmpl.ExecuteTemplate(w, "root", pageData{
 		Doc:          doc,
@@ -66,6 +66,7 @@ func (r *renderer) page(w io.Writer, doc *present.Doc, docFile, sourceFile strin
 		pageSettings: r.settings,
 		SourceFile:   sourceFile,
 		Sources:      sources,
+		Styles:       styles,
 	})
 }
 
@@ -85,6 +86,7 @@ type pageData struct {
 
 	SourceFile string        // the presentation file, as sourceFileName names it
 	Sources    []slideSource // the source of each slide, with -doc or export -source
+	Styles     []string      // custom style sheets
 }
 
 // sectionNotes returns the notes of the slide s, including those of its

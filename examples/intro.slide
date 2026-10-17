@@ -139,6 +139,22 @@ and `.fontsize` alone goes back to the default.
 : .link shows a single link on a line of its own; its label is inline Markdown.
 : .html includes a file as raw HTML; .iframe embeds a page.
 
+## Custom style sheets
+
+Present loads style sheets from the directory automatically:
+
+- `style.css` for all presentations and articles
+- `slide.css` for slides, and `article.css` for articles
+- `intro.slide.css` for this presentation only
+
+.code intro.slide.css
+
+<div class="custom-card">
+This card is styled by rules in <b>intro.slide.css</b>.
+</div>
+
+: Style sheets in the directory customize fonts, colors and layout.
+
 ## What next
 
 - [code.slide](code.slide): showing and running code

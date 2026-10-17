@@ -35,3 +35,17 @@ Subsections start with `###` and nest inside a section.
 
 .image diagrams/pipeline.dot
 .caption Diagrams work in articles too.
+
+## Custom style sheets
+
+Articles load style sheets from the directory automatically:
+
+- `style.css` for all presentations and articles
+- `article.css` for articles only
+- `notes.article.css` for this article only
+
+.code notes.article.css
+
+<div class="custom-card">
+This card is styled by rules in <b>notes.article.css</b>.
+</div>

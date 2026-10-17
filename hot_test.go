@@ -77,6 +77,24 @@ func TestHotFiles(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("hotFiles after a syntax error:\ngot  %q\nwant %q", got, want)
 	}
+
+	// Stylesheets and their referenced assets are also watched.
+	writeFiles(t, dir, map[string]string{
+		"talk/x.slide":     "# Talk\n\n## Good\n\nText\n",
+		"talk/style.css":   "body { background: url('bg.png'); }",
+		"talk/x.slide.css": "/* slide */",
+		"talk/bg.png":      "png",
+	})
+	got = s.hotFiles(s.content, "talk/x.slide", nil)
+	want = []string{
+		"talk/bg.png",
+		"talk/style.css",
+		"talk/x.slide",
+		"talk/x.slide.css",
+	}
+	if !slices.Equal(got, want) {
+		t.Errorf("hotFiles with stylesheets:\ngot  %q\nwant %q", got, want)
+	}
 }
 
 func TestHotHandler(t *testing.T) {

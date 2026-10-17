@@ -15,14 +15,14 @@ S on a slide to see its source beside it.
 
 - [intro.slide](intro.slide): the keys and main flags for presenting, the header,
   authors, Markdown text, tables, `.fontsize`,
-  subsections, speaker notes and a block of them, comments, `.link`, `.html` and `.iframe`.
+  subsections, speaker notes and a block of them, comments, `.link`, `.html`, `.iframe` and custom style sheets.
 - [code.slide](code.slide): `.code` with addresses, `OMIT`, highlighting,
   `-numbers` and `-edit`, `.fontsize`, and `.play` with a Go program, a
   multi-file program in a txtar archive, a program that does not compile,
   Python, JavaScript and TypeScript programs and a shell script.
 - [media.slide](media.slide): `.image` sizes, `.caption`, Graphviz,
   Mermaid and PlantUML diagrams, `.background` and `.video`.
-- [notes.article](notes.article): the article format.
+- [notes.article](notes.article): the article format and custom style sheets.
 
 The diagrams in [diagrams](diagrams) are rendered to the SVG files next to
 them with `dot`, `mmdc` and `plantuml` when a slide shows them. The SVG files are

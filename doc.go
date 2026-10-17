@@ -63,8 +63,9 @@ pages, for any web server to serve:
 
 Each page is written to the -o directory, present.export by default, at
 the path of its file under the current directory, with the images, videos
-and iframe pages it shows, and the style sheets, scripts and fonts of the
-pages in the static directory. Links to other presentations point at
+and iframe pages it shows, its custom style sheets and the assets they
+reference, and the style sheets, scripts and fonts of the pages in the
+static directory. Links to other presentations point at
 their pages. Diagrams are rendered first, and export fails if one cannot
 be. The pages cannot run code, and have no presenter notes. They work
 opened from files as well as served by any web server, since the style

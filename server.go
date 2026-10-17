@@ -344,7 +344,9 @@ func (s *server) renderDoc(w io.Writer, root contentRoot, docFile, urlPath strin
 			return err
 		}
 	}
-	return s.renderer.page(w, doc, docFile, sourceFile, sources)
+	cssFiles := docCSSFiles(root.fsys, docFile)
+	styles := docCSSHrefs(docFile, cssFiles)
+	return s.renderer.page(w, doc, docFile, sourceFile, sources, styles)
 }
 
 // sourceFileName returns the name that the source panel shows for the

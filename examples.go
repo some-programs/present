@@ -42,6 +42,9 @@ type contentRoot struct {
 
 // dirRoot returns the root of the files in the directory dir.
 func dirRoot(dir string) contentRoot {
+	if r, err := os.OpenRoot(dir); err == nil {
+		return contentRoot{fsys: r.FS(), dir: dir}
+	}
 	return contentRoot{fsys: os.DirFS(dir), dir: dir}
 }
 

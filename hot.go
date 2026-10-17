@@ -96,6 +96,13 @@ func (s *server) hotFiles(root contentRoot, name string, old []string) []string 
 			files = s.sectionFiles(files, root, path.Dir(name), sec)
 		}
 	}
+	cssFiles := docCSSFiles(root.fsys, name)
+	for _, f := range cssFiles {
+		files = append(files, f)
+		if assets, err := cssAssetFiles(root.fsys, f); err == nil {
+			files = append(files, assets...)
+		}
+	}
 	slices.Sort(files)
 	return slices.Compact(files)
 }

@@ -505,5 +505,21 @@ example:
 
 	    go test ./...
 	:::
+
+# Style Sheets
+
+Present automatically loads custom style sheets from the directory of a
+presentation or article if they exist:
+
+	style.css               // always loaded for both slides and articles
+	slide.css               // loaded for slide presentations (.slide)
+	article.css             // loaded for articles (.article)
+	<name>.<ext>.css        // loaded for a specific document (e.g. talk.slide.css)
+
+They are loaded after the built-in styles in that order, so document styles
+override format styles, which override directory styles.
+
+Images and other assets referenced in the style sheet with url(...) are loaded
+from the presentation's directory subtree, and are included by export.
 */
 package present

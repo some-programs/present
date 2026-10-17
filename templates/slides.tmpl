@@ -14,6 +14,9 @@
     {{end}}
     <link rel='stylesheet' href='{{static "/static/fonts.css"}}'>
     <link rel='stylesheet' href='{{static "/static/styles.css"}}'>
+    {{range .Styles}}
+    <link rel='stylesheet' href='{{.}}'>
+    {{end}}
     <script>
       var notesEnabled = {{.Notes}};
       var preloadEnabled = {{.Preload}};

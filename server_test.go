@@ -78,3 +78,59 @@ func TestRenderDocSource(t *testing.T) {
 		}
 	}
 }
+
+func TestRenderDocStyles(t *testing.T) {
+	pr, err := newRenderer(embedFS, func(path string) string { return path }, pageSettings{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	writeFiles(t, dir, map[string]string{
+		"talk/x.slide":        "# Talk\n\n## Title\n\nText\n",
+		"talk/style.css":       "/* style */",
+		"talk/slide.css":       "/* slide */",
+		"talk/x.slide.css":     "/* x.slide */",
+		"talk/doc.article":     "# Article\n\n## Section\n\nText\n",
+		"talk/article.css":     "/* article */",
+		"talk/doc.article.css": "/* doc.article */",
+	})
+	s := &server{content: dirRoot(dir), renderer: pr}
+
+	// Test slide styles
+	var slideBuf bytes.Buffer
+	if err := s.renderDoc(&slideBuf, s.content, "talk/x.slide", "/talk/x.slide"); err != nil {
+		t.Fatal(err)
+	}
+	slidePage := slideBuf.String()
+	iStyle := strings.Index(slidePage, `<link rel='stylesheet' href='style.css'>`)
+	iSlide := strings.Index(slidePage, `<link rel='stylesheet' href='slide.css'>`)
+	iXSlide := strings.Index(slidePage, `<link rel='stylesheet' href='x.slide.css'>`)
+	if iStyle == -1 || iSlide == -1 || iXSlide == -1 {
+		t.Fatalf("slide page missing styles: iStyle=%d, iSlide=%d, iXSlide=%d", iStyle, iSlide, iXSlide)
+	}
+	if !(iStyle < iSlide && iSlide < iXSlide) {
+		t.Errorf("slide styles in wrong order: %d < %d < %d", iStyle, iSlide, iXSlide)
+	}
+	if strings.Contains(slidePage, "article.css") {
+		t.Errorf("slide page should not load article.css")
+	}
+
+	// Test article styles
+	var articleBuf bytes.Buffer
+	if err := s.renderDoc(&articleBuf, s.content, "talk/doc.article", "/talk/doc.article"); err != nil {
+		t.Fatal(err)
+	}
+	articlePage := articleBuf.String()
+	iArtStyle := strings.Index(articlePage, `<link rel='stylesheet' href='style.css'>`)
+	iArt := strings.Index(articlePage, `<link rel='stylesheet' href='article.css'>`)
+	iDocArt := strings.Index(articlePage, `<link rel='stylesheet' href='doc.article.css'>`)
+	if iArtStyle == -1 || iArt == -1 || iDocArt == -1 {
+		t.Fatalf("article page missing styles: iArtStyle=%d, iArt=%d, iDocArt=%d", iArtStyle, iArt, iDocArt)
+	}
+	if !(iArtStyle < iArt && iArt < iDocArt) {
+		t.Errorf("article styles in wrong order: %d < %d < %d", iArtStyle, iArt, iDocArt)
+	}
+	if strings.Contains(articlePage, "slide.css") {
+		t.Errorf("article page should not load slide.css")
+	}
+}

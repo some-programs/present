@@ -240,3 +240,71 @@ func TestExportErrors(t *testing.T) {
 		t.Error("export wrote to the content directory")
 	}
 }
+
+func TestExportCustomCSS(t *testing.T) {
+	dir := t.TempDir()
+	out := filepath.Join(t.TempDir(), "out")
+	writeFiles(t, dir, map[string]string{
+		"talk/x.slide":            "# Talk\n\n## One\n\nText\n",
+		"talk/style.css":          "body { background: url('images/bg.png'); }",
+		"talk/slide.css":          "/* slide.css */",
+		"talk/x.slide.css":        "/* x.slide.css */",
+		"talk/images/bg.png":      "png",
+		"talk/other.slide.css":    "/* other */",
+		"article/doc.article":     "# Doc\n\n## Section\n\nText\n",
+		"article/article.css":     "/* article.css */",
+		"article/doc.article.css": "/* doc.article.css */",
+	})
+
+	t.Chdir(dir)
+	code, _, stderr := runExport(t, "-o", out, "talk/x.slide", "article/doc.article")
+	if code != 0 {
+		t.Fatalf("exit code %d, stderr %q", code, stderr)
+	}
+
+	for _, name := range []string{
+		"talk/style.css",
+		"talk/slide.css",
+		"talk/x.slide.css",
+		"talk/images/bg.png",
+		"article/article.css",
+		"article/doc.article.css",
+	} {
+		if _, err := os.Stat(filepath.Join(out, name)); err != nil {
+			t.Errorf("expected %s to be exported: %v", name, err)
+		}
+	}
+
+	if _, err := os.Stat(filepath.Join(out, "talk/other.slide.css")); err == nil {
+		t.Errorf("talk/other.slide.css should not be exported")
+	}
+
+	slideHTML, err := os.ReadFile(filepath.Join(out, "talk/x.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := string(slideHTML)
+	iStyle := strings.Index(s, `<link rel='stylesheet' href='style.css'>`)
+	iSlide := strings.Index(s, `<link rel='stylesheet' href='slide.css'>`)
+	iXSlide := strings.Index(s, `<link rel='stylesheet' href='x.slide.css'>`)
+	if iStyle == -1 || iSlide == -1 || iXSlide == -1 {
+		t.Fatalf("slide HTML missing links: %d, %d, %d", iStyle, iSlide, iXSlide)
+	}
+	if !(iStyle < iSlide && iSlide < iXSlide) {
+		t.Errorf("slide HTML links in wrong order: %d < %d < %d", iStyle, iSlide, iXSlide)
+	}
+
+	artHTML, err := os.ReadFile(filepath.Join(out, "article/doc.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	as := string(artHTML)
+	iArt := strings.Index(as, `<link rel='stylesheet' href='article.css'>`)
+	iDocArt := strings.Index(as, `<link rel='stylesheet' href='doc.article.css'>`)
+	if iArt == -1 || iDocArt == -1 {
+		t.Fatalf("article HTML missing links: %d, %d", iArt, iDocArt)
+	}
+	if !(iArt < iDocArt) {
+		t.Errorf("article HTML links in wrong order: %d < %d", iArt, iDocArt)
+	}
+}

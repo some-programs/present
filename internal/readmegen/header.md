@@ -14,6 +14,7 @@ Source: [github.com/some-programs/present](https://github.com/some-programs/pres
   TypeScript, or anything with a shebang.
 - Images, video, and Graphviz, Mermaid and PlantUML diagrams.
 - Presenter notes window, kept in sync with the slides.
+- Custom style sheets loaded automatically for directories, formats or documents.
 - Hot reload while you write.
 - Single binary that works offline.
 

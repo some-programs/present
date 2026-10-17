@@ -190,8 +190,25 @@ func (e *exporter) exportDoc(rel string) error {
 			}
 		}
 	}
+	cssFiles := docCSSFiles(e.files.fsys, rel)
+	for _, f := range cssFiles {
+		if err := e.copyFile(f); err != nil {
+			return err
+		}
+		assets, err := cssAssetFiles(e.files.fsys, f)
+		if err != nil {
+			return err
+		}
+		for _, asset := range assets {
+			if err := e.copyFile(asset); err != nil {
+				return err
+			}
+		}
+	}
+	styles := docCSSHrefs(rel, cssFiles)
+
 	var buf bytes.Buffer
-	if err := e.renderer.page(&buf, doc, rel, rel, sources); err != nil {
+	if err := e.renderer.page(&buf, doc, rel, rel, sources, styles); err != nil {
 		return err
 	}
 	dst := filepath.Join(e.out, filepath.FromSlash(pageFile))
