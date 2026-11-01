@@ -205,6 +205,54 @@ printf '<svg>%s</svg>\n' "$in"
 	}
 }
 
+func TestRenderTypst(t *testing.T) {
+	dir := t.TempDir()
+
+	// A stand-in for typst that wraps its input in an svg element, and
+	// fails like typst, on input containing "bad".
+	fake := filepath.Join(dir, "faketypst")
+	script := `#!/bin/sh
+[ "$*" = "compile --format svg g.typ -" ] || { echo "bad arguments: $*" >&2; exit 2; }
+if grep -q bad g.typ; then
+	printf 'error: expected expression\n' >&2
+	exit 1
+fi
+printf '<svg>%s</svg>\n' "$(cat g.typ)"
+`
+	if err := os.WriteFile(fake, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	old := *typstCmd
+	*typstCmd = fake
+	t.Cleanup(func() { *typstCmd = old })
+
+	src := filepath.Join(dir, "g.typ")
+	if err := os.WriteFile(src, []byte("= Typst"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	svg, err := renderDiagram(dirRoot(dir), "g.typ", "g.svg", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "<svg>= Typst</svg>\n<!-- present: typst sha256:"
+	if !strings.HasPrefix(string(svg), want) {
+		t.Errorf("renderDiagram = %q, want it to start with %q", svg, want)
+	}
+
+	// A failure keeps the earlier rendering.
+	if err := os.WriteFile(src, []byte("bad"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	svg, err = renderDiagram(dirRoot(dir), "g.typ", "g.svg", "")
+	wantErr := "g.typ: error: expected expression"
+	if err == nil || err.Error() != wantErr {
+		t.Errorf("renderDiagram error = %v, want %q", err, wantErr)
+	}
+	if !strings.HasPrefix(string(svg), want) {
+		t.Errorf("renderDiagram after a failure = %q, want it to start with %q", svg, want)
+	}
+}
+
 func TestRenderMermaidBackground(t *testing.T) {
 	dir := t.TempDir()
 

@@ -128,6 +128,8 @@ func TestNewCommands(t *testing.T) {
 		{[]string{"new-puml", "-mono", "-type", "class", "objects.puml"}, "objects.puml", codeFont},
 		{[]string{"new-puml", "-type", "activity", "steps"}, "steps.puml", textFont},
 		{[]string{"new-puml", "-type", "state", "-mono", "machine"}, "machine.puml", codeFont},
+		{[]string{"new-typ", "diag"}, "diag.typ", textFont},
+		{[]string{"new-typ", "-mono", "code.typ"}, "code.typ", codeFont},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := runCommand(tt.args[0], tt.args[1:], &stdout, &stderr); code != 0 {
@@ -167,6 +169,11 @@ func TestNewCommands(t *testing.T) {
 		case "calls.puml", "objects.puml", "steps.puml", "machine.puml":
 			if !strings.Contains(string(data), "skinparam defaultFontName "+tt.font+"\n") {
 				t.Errorf("%v: %s does not use %s:\n%s", tt.args, tt.file, tt.font, data)
+			}
+		case "diag.typ", "code.typ":
+			first := strings.Split(tt.font, ",")[0]
+			if !strings.Contains(string(data), `font: "`+first+`"`) {
+				t.Errorf("%v: %s does not use %s:\n%s", tt.args, tt.file, first, data)
 			}
 		default:
 			if !strings.Contains(string(data), "fontFamily: "+tt.font+"\n") {

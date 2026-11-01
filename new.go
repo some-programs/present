@@ -77,6 +77,13 @@ var newCommands = []newCommand{
 		types: []string{"sequence", "class", "activity", "state"},
 		next:  showImage,
 	},
+	{
+		name: "new-typ",
+		ext:  ".typ",
+		help: "write a new Typst diagram that uses the fonts of the slides",
+		mono: true,
+		next: showImage,
+	},
 }
 
 // The fonts of the slides, for diagrams: textFont for text and codeFont for
@@ -93,6 +100,8 @@ var skeletons = template.Must(template.New("").Funcs(template.FuncMap{
 	// escapeCommas escapes the commas in a font for a style of a Mermaid
 	// class, which a comma would end.
 	"escapeCommas": func(s string) string { return strings.ReplaceAll(s, ",", `\,`) },
+	// firstFont returns the first font family name from a comma-separated list.
+	"firstFont": func(s string) string { return strings.Split(s, ",")[0] },
 }).ParseFS(skeletonFS, "skeletons/*.tmpl"))
 
 // skeletonData is what the skeletons are executed with.

@@ -21,10 +21,10 @@ S on a slide to see its source beside it.
   multi-file program in a txtar archive, a program that does not compile,
   Python, JavaScript and TypeScript programs and a shell script.
 - [media.slide](media.slide): `.image` sizes, `.caption`, Graphviz,
-  Mermaid and PlantUML diagrams, `.background` and `.video`.
+  Mermaid, PlantUML and Typst diagrams, `.background` and `.video`.
 - [notes.article](notes.article): the article format and custom style sheets.
 
 The diagrams in [diagrams](diagrams) are rendered to the SVG files next to
-them with `dot`, `mmdc` and `plantuml` when a slide shows them. The SVG files are
+them with `dot`, `mmdc`, `plantuml` and `typst` when a slide shows them. The SVG files are
 checked in, so the slides also work without those tools, or with
 `-norender`.

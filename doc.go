@@ -23,11 +23,11 @@ a file it uses, changes. It opens at the first slide that changed, and a
 presentation that no longer parses shows its error over the old slides, as
 does a diagram that cannot be rendered. -hot cannot be used with -notes.
 
-An .image of a diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid) or
-PlantUML (.puml, .plantuml, .pu), shows the SVG file of the same name, which
-present renders with dot, mmdc or plantuml whenever the diagram file
+An .image of a diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid),
+PlantUML (.puml, .plantuml, .pu) or Typst (.typ), shows the SVG file of the same name, which
+present renders with dot, mmdc, plantuml or typst whenever the diagram file
 changes. With -norender, present does not render them, and shows the
-existing SVG files as they are; -dot=, -mmdc= or -plantuml= does the same
+existing SVG files as they are; -dot=, -mmdc=, -plantuml= or -typst= does the same
 for one kind of diagram.
 
 With -doc, the Talks page lists this documentation, served at /_doc, and
@@ -48,6 +48,7 @@ fail rather than overwrite a file:
 	present new-mmd diagrams/flow                # diagrams/flow.mmd, a Mermaid flowchart
 	present new-mmd -type sequence diagrams/seq  # diagrams/seq.mmd, a Mermaid sequence diagram
 	present new-puml diagrams/seq                # diagrams/seq.puml, a PlantUML sequence diagram
+	present new-typ diagrams/render              # diagrams/render.typ, a Typst diagram
 
 The diagrams use the fonts of the slides, as described under Diagram Style in
 the present package: Roboto, or JetBrains Mono with -mono, for a diagram of

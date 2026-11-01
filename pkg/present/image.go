@@ -27,12 +27,12 @@ func init() {
 // the width and the height. Slides fit each image into the space left for
 // it, keeping its aspect ratio; with no size it fills that space.
 //
-// A diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid) or PlantUML
-// (.puml, .plantuml, .pu), is shown as the SVG file next to it with the
+// A diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid), PlantUML
+// (.puml, .plantuml, .pu) or Typst (.typ), is shown as the SVG file next to it with the
 // same name, which the program serving the slides keeps up to date. The
 // -background-color flag sets the background of a Mermaid diagram, which
-// is white otherwise; a Graphviz or PlantUML diagram sets its own, with
-// the bgcolor attribute or skinparam backgroundColor.
+// is white otherwise; a Graphviz, PlantUML or Typst diagram sets its own, with
+// the bgcolor attribute, skinparam backgroundColor or #set page(fill: ...).
 type Image struct {
 	Cmd    string // original command from present source
 	URL    string
@@ -62,6 +62,7 @@ const (
 	DiagramDot      DiagramType = "dot"      // Graphviz, rendered by dot
 	DiagramMermaid  DiagramType = "mermaid"  // rendered by mmdc
 	DiagramPlantUML DiagramType = "plantuml" // rendered by plantuml
+	DiagramTypst    DiagramType = "typst"    // rendered by typst
 )
 
 // diagramTypes maps the extensions of diagram files to their types.
@@ -72,6 +73,7 @@ var diagramTypes = map[string]DiagramType{
 	".puml":     DiagramPlantUML,
 	".plantuml": DiagramPlantUML,
 	".pu":       DiagramPlantUML,
+	".typ":      DiagramTypst,
 }
 
 // DiagramTypeOf returns the type of diagram that the file name is, by its

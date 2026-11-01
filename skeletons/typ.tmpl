@@ -1,0 +1,13 @@
+#set page(width: auto, height: auto, margin: 8pt, fill: none)
+#set text(font: "{{firstFont .Font}}", size: 11pt)
+
+// The other font, for part of a label:
+//	#text(font: "{{firstFont .OtherFont}}")[other text]
+
+#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+  *a*
+]
+$-->$
+#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+  *b*
+]

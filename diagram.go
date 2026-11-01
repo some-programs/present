@@ -21,11 +21,12 @@ import (
 )
 
 var (
-	noRender = serveFlags.Bool("norender", false, "do not render the diagram files (.dot, .mmd, .mermaid, .puml, .plantuml, .pu) of .image commands; show their existing .svg files as they are")
+	noRender = serveFlags.Bool("norender", false, "do not render the diagram files (.dot, .mmd, .mermaid, .puml, .plantuml, .pu, .typ) of .image commands; show their existing .svg files as they are")
 
 	dotCmd      = serveFlags.String("dot", "dot", "Graphviz command that renders the .dot files of .image commands to SVG; empty shows their existing .svg files as they are")
 	mmdcCmd     = serveFlags.String("mmdc", "mmdc", "Mermaid CLI command that renders the .mmd and .mermaid files of .image commands to SVG; empty shows their existing .svg files as they are")
 	plantumlCmd = serveFlags.String("plantuml", "plantuml", "PlantUML command that renders the .puml, .plantuml and .pu files of .image commands to SVG; empty shows their existing .svg files as they are")
+	typstCmd    = serveFlags.String("typst", "typst", "Typst command that renders the .typ files of .image commands to SVG; empty shows their existing .svg files as they are")
 )
 
 // A diagramTool renders diagram files of one type to SVG.
@@ -67,6 +68,13 @@ var (
 		args:  func(_, _ string) []string { return []string{"-tsvg", "-pipe"} },
 		stdin: true,
 	}
+	typstTool = &diagramTool{
+		name: "typst",
+		cmd:  typstCmd,
+		args: func(src, _ string) []string {
+			return []string{"compile", "--format", "svg", src, "-"}
+		},
+	}
 )
 
 // diagramTools maps the types of diagram to their tools.
@@ -74,6 +82,7 @@ var diagramTools = map[present.DiagramType]*diagramTool{
 	present.DiagramDot:      dotTool,
 	present.DiagramMermaid:  mmdcTool,
 	present.DiagramPlantUML: plantumlTool,
+	present.DiagramTypst:    typstTool,
 }
 
 // diagramMu serializes rendering, since the slides and the notes window

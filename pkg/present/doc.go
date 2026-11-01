@@ -262,8 +262,9 @@ limit. The image never grows beyond the space left for it.
 
 A diagram file is shown as the SVG file of the same name next to it: a
 Graphviz file (.dot), rendered with dot, a Mermaid file (.mmd or
-.mermaid), rendered with the Mermaid CLI, mmdc, or a PlantUML file (.puml,
-.plantuml or .pu), rendered with plantuml. The present program
+.mermaid), rendered with the Mermaid CLI, mmdc, a PlantUML file (.puml,
+.plantuml or .pu), rendered with plantuml, or a Typst file (.typ), rendered
+with typst. The present program
 renders it whenever the diagram file has changed, and marks the SVG with a
 hash of the diagram file to tell. If the tool is missing or fails, an
 earlier SVG is shown, and the error appears in the presenter notes window,
@@ -276,12 +277,14 @@ See Diagram Style for making diagrams match the slides.
 	.image diagrams/sequence.mmd
 	.image -background-color transparent diagrams/sequence.mmd
 	.image diagrams/classes.puml
+	.image diagrams/render.typ
 
 The -background-color flag, before the file name, sets the background of
 a Mermaid diagram to a CSS color written without spaces, such as
 transparent, #f8f8f8 or rgb(0,0,0,0.1); it is white otherwise. A Graphviz
-file sets its own background with the bgcolor attribute, and a PlantUML
-file with skinparam backgroundColor.
+file sets its own background with the bgcolor attribute, a PlantUML
+file with skinparam backgroundColor, and a Typst file with
+#set page(fill: ...).
 
 A PlantUML file holds one diagram, between @startuml and @enduml. Files
 that it includes with !include are read from its directory, but changes
@@ -349,9 +352,9 @@ It is your responsibility to make sure the included HTML is valid and safe.
 # Diagram Style
 
 Diagrams look like part of the presentation when they use its fonts:
-Roboto for text and JetBrains Mono for code. The new-dot, new-mmd and
-new-puml commands of the present program write Graphviz, Mermaid and
-PlantUML files that do, in Roboto, or in JetBrains Mono with -mono.
+Roboto for text and JetBrains Mono for code. The new-dot, new-mmd,
+new-puml and new-typ commands of the present program write Graphviz, Mermaid,
+PlantUML and Typst files that do, in Roboto, or in JetBrains Mono with -mono.
 
 A Graphviz diagram:
 
@@ -455,6 +458,36 @@ font in its Creole markup:
 	skinparam backgroundColor transparent
 	request -> handler: calls <font:JetBrains Mono,monospace>handle(w, r)</font>
 	@enduml
+
+A Typst diagram:
+
+	#set page(width: auto, height: auto, margin: 8pt, fill: none)
+	#set text(font: "Roboto", size: 11pt)
+
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*a*
+	]
+	$-->$
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*b*
+	]
+
+A Typst diagram of code:
+
+	#set page(width: auto, height: auto, margin: 8pt, fill: none)
+	#set text(font: "JetBrains Mono", size: 11pt)
+
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*a*
+	]
+	$-->$
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*b*
+	]
+
+A Typst diagram can use the other font for part of any label:
+
+	#text(font: "JetBrains Mono")[other text]
 
 The SVG is shown as an image, which cannot use the fonts of the page, so
 present embeds the Roboto and JetBrains Mono faces that an SVG file names

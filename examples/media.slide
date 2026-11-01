@@ -51,6 +51,16 @@ and shows parse errors over the old slides:
 .image diagrams/serve.puml 0.7
 .caption How present serves a slide.
 
+## Typst
+
+`.typ` files are rendered with `typst`:
+
+.image diagrams/render.typ 0.6
+.caption How present renders a diagram.
+
+.image diagrams/math.typ 0.25
+.caption Example typst formula.
+
 ## Diagrams of code
 
 Diagrams of code use the font of code on the slides, in Graphviz and Mermaid:

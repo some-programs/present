@@ -14,7 +14,7 @@ Source: [github.com/some-programs/present](https://github.com/some-programs/pres
 - Slides and articles written in plain-text Markdown, shown in the browser.
 - Code from source files that runs live from the slide: Go, Python, JavaScript,
   TypeScript, or anything with a shebang.
-- Images, video, and Graphviz, Mermaid and PlantUML diagrams.
+- Images, video, and Graphviz, Mermaid, PlantUML and Typst diagrams.
 - Presenter notes window, kept in sync with the slides.
 - Custom style sheets loaded automatically for directories, formats or documents.
 - Hot reload while you write.
@@ -64,7 +64,7 @@ Programs in .play blocks are built and run on the machine running present, and t
 
 With -hot, an open presentation reloads in the browser whenever its file, or a file it uses, changes. It opens at the first slide that changed, and a presentation that no longer parses shows its error over the old slides, as does a diagram that cannot be rendered. -hot cannot be used with -notes.
 
-An .image of a diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid) or PlantUML (.puml, .plantuml, .pu), shows the SVG file of the same name, which present renders with dot, mmdc or plantuml whenever the diagram file changes. With -norender, present does not render them, and shows the existing SVG files as they are; -dot=, -mmdc= or -plantuml= does the same for one kind of diagram.
+An .image of a diagram file, Graphviz (.dot), Mermaid (.mmd, .mermaid), PlantUML (.puml, .plantuml, .pu) or Typst (.typ), shows the SVG file of the same name, which present renders with dot, mmdc, plantuml or typst whenever the diagram file changes. With -norender, present does not render them, and shows the existing SVG files as they are; -dot=, -mmdc=, -plantuml= or -typst= does the same for one kind of diagram.
 
 With -doc, the Talks page lists this documentation, served at /\_doc, and the example presentations, which are built into present and served at /\_examples, for reading them next to the presentations being written. Pressing S on a slide then shows its source beside it: the lines of the presentation file that make it, and the files that its commands use. Adding ?source=true to the URL of a presentation opens it with the source shown, and ?source=false with it hidden. The fonts of the slides are served too, at /download/fonts.tar, for installing them.
 
@@ -76,6 +76,7 @@ Other commands write new files from skeletons with present's defaults, and fail 
 	present new-mmd diagrams/flow                # diagrams/flow.mmd, a Mermaid flowchart
 	present new-mmd -type sequence diagrams/seq  # diagrams/seq.mmd, a Mermaid sequence diagram
 	present new-puml diagrams/seq                # diagrams/seq.puml, a PlantUML sequence diagram
+	present new-typ diagrams/render              # diagrams/render.typ, a Typst diagram
 
 The diagrams use the fonts of the slides, as described under Diagram Style in the present package: Roboto, or JetBrains Mono with -mono, for a diagram of code. The -type of a Mermaid diagram is flowchart, the default, sequence, class or state, and of a PlantUML diagram sequence, the default, class, activity or state. Run "present COMMAND -h" for the usage of a command.
 
@@ -305,14 +306,15 @@ The first argument is always the file name. On slides, the image is fitted into 
 	.image images/janet.jpg _ 300
 	.image images/janet.jpg 0.4 _
 
-A diagram file is shown as the SVG file of the same name next to it: a Graphviz file (.dot), rendered with dot, a Mermaid file (.mmd or .mermaid), rendered with the Mermaid CLI, mmdc, or a PlantUML file (.puml, .plantuml or .pu), rendered with plantuml. The present program renders it whenever the diagram file has changed, and marks the SVG with a hash of the diagram file to tell. If the tool is missing or fails, an earlier SVG is shown, and the error appears in the presenter notes window, or at the top of the page with -hot; without an earlier SVG, the error takes the image's place. Diagram files that share an SVG file, such as flow.dot and flow.mmd, are not rendered, and are an error of that kind. See Diagram Style for making diagrams match the slides.
+A diagram file is shown as the SVG file of the same name next to it: a Graphviz file (.dot), rendered with dot, a Mermaid file (.mmd or .mermaid), rendered with the Mermaid CLI, mmdc, a PlantUML file (.puml, .plantuml or .pu), rendered with plantuml, or a Typst file (.typ), rendered with typst. The present program renders it whenever the diagram file has changed, and marks the SVG with a hash of the diagram file to tell. If the tool is missing or fails, an earlier SVG is shown, and the error appears in the presenter notes window, or at the top of the page with -hot; without an earlier SVG, the error takes the image's place. Diagram files that share an SVG file, such as flow.dot and flow.mmd, are not rendered, and are an error of that kind. See Diagram Style for making diagrams match the slides.
 
 	.image diagrams/flow.dot
 	.image diagrams/sequence.mmd
 	.image -background-color transparent diagrams/sequence.mmd
 	.image diagrams/classes.puml
+	.image diagrams/render.typ
 
-The -background-color flag, before the file name, sets the background of a Mermaid diagram to a CSS color written without spaces, such as transparent, #f8f8f8 or rgb(0,0,0,0.1); it is white otherwise. A Graphviz file sets its own background with the bgcolor attribute, and a PlantUML file with skinparam backgroundColor.
+The -background-color flag, before the file name, sets the background of a Mermaid diagram to a CSS color written without spaces, such as transparent, #f8f8f8 or rgb(0,0,0,0.1); it is white otherwise. A Graphviz file sets its own background with the bgcolor attribute, a PlantUML file with skinparam backgroundColor, and a Typst file with #set page(fill: ...).
 
 A PlantUML file holds one diagram, between @startuml and @enduml. Files that it includes with !include are read from its directory, but changes to them alone do not render it again.
 
@@ -361,7 +363,7 @@ The function html includes the contents of the specified file as unescaped HTML.
 
 ### Diagram Style
 
-Diagrams look like part of the presentation when they use its fonts: Roboto for text and JetBrains Mono for code. The new-dot, new-mmd and new-puml commands of the present program write Graphviz, Mermaid and PlantUML files that do, in Roboto, or in JetBrains Mono with -mono.
+Diagrams look like part of the presentation when they use its fonts: Roboto for text and JetBrains Mono for code. The new-dot, new-mmd, new-puml and new-typ commands of the present program write Graphviz, Mermaid, PlantUML and Typst files that do, in Roboto, or in JetBrains Mono with -mono.
 
 A Graphviz diagram:
 
@@ -458,6 +460,36 @@ A PlantUML diagram can use the other font for part of any label, with font in it
 	skinparam backgroundColor transparent
 	request -> handler: calls <font:JetBrains Mono,monospace>handle(w, r)</font>
 	@enduml
+
+A Typst diagram:
+
+	#set page(width: auto, height: auto, margin: 8pt, fill: none)
+	#set text(font: "Roboto", size: 11pt)
+
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*a*
+	]
+	$-->$
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*b*
+	]
+
+A Typst diagram of code:
+
+	#set page(width: auto, height: auto, margin: 8pt, fill: none)
+	#set text(font: "JetBrains Mono", size: 11pt)
+
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*a*
+	]
+	$-->$
+	#box(stroke: 1pt, radius: 4pt, inset: (x: 10pt, y: 8pt))[
+		*b*
+	]
+
+A Typst diagram can use the other font for part of any label:
+
+	#text(font: "JetBrains Mono")[other text]
 
 The SVG is shown as an image, which cannot use the fonts of the page, so present embeds the Roboto and JetBrains Mono faces that an SVG file names in it as it serves it; the file itself is unchanged. This holds for every SVG file that present serves, also images and backgrounds that are not diagrams. The tools size labels with the fonts installed where present runs, though, so install Roboto and JetBrains Mono there for the labels to fit. Present serve -doc serves both as TrueType files at /download/fonts.tar.
 
