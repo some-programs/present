@@ -107,6 +107,14 @@ With -r, a directory stands for the presentations in it and in the
 directories below it, but for those whose names start with . or _, for
 both commands.
 
+The doc command prints this documentation, or only the sections whose
+heading or number matches a topic:
+
+	present doc                                  # print the manual
+	present doc toc                              # print the table of contents
+	present doc "diagram style"                  # print the Diagram Style section
+	present doc 5.2                              # print section 5.2
+
 Input files are named foo.extension, where "extension" defines the format of
 the generated output. The supported formats are:
 
@@ -117,3 +125,4 @@ the generated output. The supported formats are:
 package main
 
 //go:generate go run ./internal/readmegen
+//go:generate go run ./internal/gendoc README.md README.txt

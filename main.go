@@ -35,6 +35,7 @@ func init() {
 	}})
 	commands = append(commands, command{"lint", "check presentations for problems", lint})
 	commands = append(commands, command{"convert-legacy", "convert presentations from the legacy markup to Markdown", convertLegacy})
+	commands = append(commands, command{"doc", "show documentation; doc toc lists the sections", docCommand})
 }
 
 //go:embed static templates
